@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rotina Jorge">
+<meta name="theme-color" content="#060608">
+<title>Rotina Semanal — Jorge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@200;300;400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --w:390px;--h:844px;--r:50px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body{
+  background:#060608;
+  font-family:'DM Sans',system-ui,-apple-system,sans-serif;
+  color:#fff;min-height:100vh;
+  overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+.wrap{max-width:460px;margin:0 auto;padding:max(20px,var(--safe-top)) 0 max(60px,var(--safe-bot))}
+
+/* ── PAGE HEADER ── */
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:0 18px 18px}
+.top-bar h1{font-size:19px;font-weight:700;letter-spacing:.3px}
+.live-pill{display:flex;align-items:center;gap:5px;background:#0a1f0a;border:1px solid #155215;border-radius:20px;padding:4px 11px;font-size:10px;font-weight:700;color:#4ade80;font-family:'DM Mono',monospace;letter-spacing:1.5px}
+.dot{width:6px;height:6px;border-radius:50%;background:#4ade80;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ── DAY NAV ── */
+.day-nav{display:flex;gap:7px;padding:0 14px 18px;overflow-x:auto;scrollbar-width:none}
+.day-nav::-webkit-scrollbar{display:none}
+.dnb{
+  flex-shrink:0;background:#0e0e18;border:1px solid #1e1e2e;
+  border-radius:22px;padding:8px 18px;font-size:11px;font-weight:700;
+  letter-spacing:2px;color:#444;cursor:pointer;
+  font-family:'DM Mono',monospace;transition:all .22s;white-space:nowrap;
+  position:relative;
+}
+.dnb:active{transform:scale(.95)}
+.dnb.today::after{
+  content:'hoje';position:absolute;top:-9px;right:0;
+  font-size:8px;background:#0e2a0e;color:#4ade80;
+  border-radius:6px;padding:1px 5px;font-family:'DM Mono',monospace;
+  letter-spacing:.5px;border:1px solid #1a5a1a;
+}
+.dnb.active{
+  color:#fff;border-color:var(--c);
+  background:color-mix(in srgb,var(--c) 18%,transparent);
+  box-shadow:0 0 20px color-mix(in srgb,var(--c) 28%,transparent);
+}
+
+/* ── PHONE FRAME ── */
+.phone-outer{padding:0 14px}
+.phone{
+  width:100%;aspect-ratio:390/844;
+  border-radius:var(--r);overflow:hidden;
+  background:#0b0b16;border:1.5px solid #1c1c2c;
+  box-shadow:0 0 0 6px #08080d,0 32px 80px rgba(0,0,0,.9);
+  position:relative;
+}
+.phone::before{
+  content:'';position:absolute;inset:0;
+  border-radius:var(--r);border:7px solid #07070d;
+  pointer-events:none;z-index:20;
+}
+
+/* ── DYNAMIC ISLAND ── */
+.island{
+  position:absolute;top:11px;left:50%;transform:translateX(-50%);
+  width:118px;height:33px;background:#000;border-radius:28px;z-index:30;
+}
+
+/* ── CLOCK ZONE y=56 → y=182 ── */
+.clock-zone{
+  position:absolute;top:54px;left:0;right:0;height:126px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:10;pointer-events:none;
+}
+.ck-wd{font-size:14px;font-weight:300;color:rgba(255,255,255,.58);letter-spacing:1.2px;margin-bottom:2px}
+.ck-time{font-size:82px;font-weight:200;color:#fff;letter-spacing:-4px;line-height:1;font-variant-numeric:tabular-nums}
+.ck-date{font-size:12px;color:rgba(255,255,255,.32);margin-top:3px;font-family:'DM Mono',monospace;letter-spacing:.5px}
+
+/* ── ACCENT BAR ── */
+.accent{position:absolute;top:185px;left:22px;right:22px;height:2px;border-radius:2px;z-index:10;transition:background .4s}
+
+/* ── SCROLL CONTENT starts at y=194 ── */
+.content{
+  position:absolute;top:194px;left:0;right:0;bottom:26px;
+  overflow-y:auto;overflow-x:hidden;padding:0 11px 10px;
+  -webkit-overflow-scrolling:touch;
+}
+.content::-webkit-scrollbar{display:none}
+
+.dlrow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;padding:0 2px}
+.dlname{font-size:10px;font-weight:700;letter-spacing:3px;font-family:'DM Mono',monospace}
+.dlsub{font-size:14px;font-weight:700;color:#fff}
+
+/* ── ITEM ── */
+.item{display:flex;align-items:stretch;border-radius:9px;overflow:hidden;margin-bottom:4px;transition:transform .1s;animation:fadeUp .22s ease both}
+.item:active{transform:scale(.97)}
+.ibar{width:3px;flex-shrink:0;transition:width .2s}
+.ibody{flex:1;padding:5px 9px;display:flex;gap:8px;align-items:center}
+.itime{font-size:10px;font-weight:700;font-family:'DM Mono',monospace;min-width:38px;flex-shrink:0;line-height:1}
+.itxt{flex:1}
+.ilabel{font-size:11px;color:#ddd;line-height:1.3}
+.isub{font-size:9px;color:#555;margin-top:1px}
+.item.hi .ilabel{color:#fff;font-weight:700;font-size:11.5px}
+.item.hi .isub{color:#999}
+.item.now{border:1px solid rgba(255,255,255,.15)}
+.item.now .ibar{width:4px}
+.item.past .ilabel{color:#444}
+.item.past .isub{color:#333}
+.item.past .itime{color:#333!important}
+
+/* ── MOTIVE ── */
+.motive{border-radius:12px;padding:9px 12px;margin-top:5px;text-align:center}
+.mmain{font-size:9.5px;font-weight:700;font-family:'DM Mono',monospace;letter-spacing:1.5px;line-height:1.5}
+.mchk{font-size:8.5px;margin-top:3px;opacity:.7;font-family:'DM Mono',monospace}
+
+/* ── HOME BAR ── */
+.hbar{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:120px;height:4px;background:rgba(255,255,255,.18);border-radius:4px;z-index:30}
+
+/* ── PROGRESS BAR ── */
+.progress-wrap{padding:14px 18px 0}
+.progress-label{display:flex;justify-content:space-between;font-size:10px;color:#444;font-family:'DM Mono',monospace;letter-spacing:.5px;margin-bottom:6px}
+.progress-track{height:3px;background:#111120;border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;transition:width .5s,background .5s}
+
+/* ── SHARE ROW ── */
+.share-row{display:flex;gap:10px;padding:14px 18px 0}
+.sbtn{
+  flex:1;background:#0e0e18;border:1px solid #1e1e2e;
+  border-radius:14px;padding:12px 8px;text-align:center;
+  cursor:pointer;transition:all .2s;
+}
+.sbtn:active{transform:scale(.96);background:#181828}
+.sbtn .ico{font-size:20px;margin-bottom:4px}
+.sbtn .lbl{font-size:11px;color:#bbb;font-weight:600}
+.sbtn .sub{font-size:9px;color:#444;margin-top:2px;font-family:'DM Mono',monospace}
+
+/* ── INSTRUCTIONS ── */
+.inst{max-width:390px;margin:20px auto 0;padding:0 18px}
+.inst h2{font-size:10px;font-weight:700;color:#333;letter-spacing:2px;font-family:'DM Mono',monospace;margin-bottom:14px;text-transform:uppercase}
+.step{display:flex;gap:12px;align-items:flex-start;margin-bottom:11px}
+.sn{width:22px;height:22px;border-radius:50%;background:#0e0e18;border:1px solid #222;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#555;flex-shrink:0;font-family:'DM Mono',monospace}
+.step p{font-size:12px;color:#555;line-height:1.5}
+.step p strong{color:#888}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <h1>Rotina &middot; Jorge</h1>
+    <div class="live-pill"><div class="dot"></div>AO VIVO</div>
+  </div>
+
+  <div class="day-nav" id="dayNav"></div>
+
+  <div class="phone-outer">
+    <div class="phone" id="phone">
+      <div class="island"></div>
+      <div class="clock-zone">
+        <div class="ck-wd" id="ckWd">SEGUNDA-FEIRA</div>
+        <div class="ck-time" id="ckTime">09:41</div>
+        <div class="ck-date" id="ckDate">seg, 5 de junho</div>
+      </div>
+      <div class="accent" id="accent"></div>
+      <div class="content" id="content"></div>
+      <div class="hbar"></div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="progLabel">progresso do dia</span>
+      <span id="progPct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+  </div>
+
+  <div class="share-row">
+    <div class="sbtn" onclick="copyLink()">
+      <div class="ico">🔗</div>
+      <div class="lbl">Copiar link</div>
+      <div class="sub" id="copyLbl">toque para copiar</div>
+    </div>
+    <div class="sbtn" onclick="addHome()">
+      <div class="ico">📲</div>
+      <div class="lbl">Tela inicial</div>
+      <div class="sub">Safari → compartilhar</div>
+    </div>
+  </div>
+
+  <div class="inst">
+    <h2>Como adicionar ao iPhone</h2>
+    <div class="step"><div class="sn">1</div><p>Abra este link no <strong>Safari</strong></p></div>
+    <div class="step"><div class="sn">2</div><p>Toque no icone de <strong>compartilhar</strong> (quadrado com seta para cima)</p></div>
+    <div class="step"><div class="sn">3</div><p>Selecione <strong>"Adicionar a Tela de Inicio"</strong></p></div>
+    <div class="step"><div class="sn">4</div><p>O app abre como tela cheia, sem barra do Safari, igual a um app nativo</p></div>
+  </div>
+</div>
+
+<script>
+const DAYS=[
+  {id:"seg",label:"SEG",full:"SEGUNDA-FEIRA",sub:"Foco total",color:"#7F77DD",motBg:"#1A1230",
+   items:[
+    {t:"05:30",l:"Acordar · Banho · Higiene",s:"20 min",c:"#534AB7",hi:0},
+    {t:"05:50",l:"Cafe da manha completo",s:"Proteina + fibra + fruta",c:"#BA7517",hi:0},
+    {t:"06:30",l:"Sair · Transito trabalho",s:"~60 min",c:"#4A4A6A",hi:0},
+    {t:"08:00",l:"Trabalho — manha",s:"Ate 11:30",c:"#0F6E56",hi:0},
+    {t:"11:30",l:"Almoco equilibrado",s:"Proteina + vegetal",c:"#BA7517",hi:0},
+    {t:"12:00",l:"Bilhar · Descanso ativo",s:"Ate 13:00",c:"#185FA5",hi:0},
+    {t:"13:00",l:"Trabalho — tarde",s:"Ate 18:00",c:"#0F6E56",hi:0},
+    {t:"18:00",l:"Transito casa · Shake",s:"Chega ~18:50",c:"#4A4A6A",hi:0},
+    {t:"19:10",l:"ACADEMIA — Peito + Triceps",s:"~50 min",c:"#1B998B",hi:1},
+    {t:"20:00",l:"Retorno academia → casa",s:"~20 min",c:"#6B717E",hi:0},
+    {t:"20:20",l:"TIKTOK SHOP — gravar/editar",s:"1 video min · ate 22:20",c:"#D4436E",hi:1},
+    {t:"22:20",l:"Jantar leve · Duolingo 10min",s:"Proteina + vegetais",c:"#BA7517",hi:0},
+    {t:"23:00",l:"DORMIR · meta 7h sono",s:"Modo aviao",c:"#534AB7",hi:0},
+   ],mot:"HOJE EU ESCOLHO MINHA SAUDE",chk:"Academia \u2713  TikTok 20:20 \u2713  Sono 23h \u2713"},
+  {id:"ter",label:"TER",full:"TERCA-FEIRA",sub:"Cardio + core",color:"#1B998B",motBg:"#0A1F1C",
+   items:[
+    {t:"05:30",l:"Acordar · Banho · Higiene",s:"20 min",c:"#534AB7",hi:0},
+    {t:"05:50",l:"Cafe da manha completo",s:"Proteina + fibra + fruta",c:"#BA7517",hi:0},
+    {t:"06:30",l:"Sair · Transito trabalho",s:"~60 min",c:"#4A4A6A",hi:0},
+    {t:"08:00",l:"Trabalho — manha e tarde",s:"Almoco 11:30 · bilhar 12:00",c:"#0F6E56",hi:0},
+    {t:"18:00",l:"Transito casa · Shake",s:"Chega ~18:50",c:"#4A4A6A",hi:0},
+    {t:"19:10",l:"ACADEMIA — Cardio + Core",s:"Esteira/bike + abdominais · ~50 min",c:"#1B998B",hi:1},
+    {t:"20:00",l:"Retorno academia → casa",s:"~20 min",c:"#6B717E",hi:0},
+    {t:"20:20",l:"TIKTOK SHOP — gravar/editar",s:"1 video min · ate 22:20",c:"#D4436E",hi:1},
+    {t:"22:20",l:"Jantar leve · Duolingo",s:"Alongamento antes de dormir",c:"#BA7517",hi:0},
+    {t:"23:00",l:"DORMIR · meta 7h sono",s:"Modo aviao",c:"#534AB7",hi:0},
+   ],mot:"CARDIO E LONGEVIDADE",chk:"Academia \u2713  TikTok 20:20 \u2713  Sono 23h \u2713"},
+  {id:"qua",label:"QUA",full:"QUARTA-FEIRA",sub:"Constancia",color:"#378ADD",motBg:"#091929",
+   items:[
+    {t:"05:30",l:"Acordar · Banho · Higiene",s:"20 min",c:"#534AB7",hi:0},
+    {t:"05:50",l:"Cafe da manha completo",s:"Proteina + fibra + fruta",c:"#BA7517",hi:0},
+    {t:"06:30",l:"Sair · Transito trabalho",s:"~60 min",c:"#4A4A6A",hi:0},
+    {t:"08:00",l:"Trabalho — manha e tarde",s:"Almoco 11:30 · bilhar 12:00",c:"#0F6E56",hi:0},
+    {t:"18:00",l:"Transito casa · Shake",s:"Chega ~18:50",c:"#4A4A6A",hi:0},
+    {t:"19:10",l:"ACADEMIA — Costas + Biceps",s:"Puxada · Remada · Rosca · ~50 min",c:"#378ADD",hi:1},
+    {t:"20:00",l:"Retorno academia → casa",s:"~20 min",c:"#6B717E",hi:0},
+    {t:"20:20",l:"TIKTOK SHOP — gravar/editar",s:"1 video min · ate 22:20",c:"#D4436E",hi:1},
+    {t:"22:20",l:"Jantar leve · Duolingo",s:"Alongamento antes de dormir",c:"#BA7517",hi:0},
+    {t:"23:00",l:"DORMIR · meta 7h sono",s:"Modo aviao",c:"#534AB7",hi:0},
+   ],mot:"CADA TREINO E UM DEPOSITO NA SAUDE",chk:"Academia \u2713  TikTok 20:20 \u2713  Sono 23h \u2713"},
+  {id:"qui",label:"QUI",full:"QUINTA-FEIRA",sub:"Forca maxima",color:"#97C459",motBg:"#101A08",
+   items:[
+    {t:"05:30",l:"Acordar · Banho · Higiene",s:"20 min",c:"#534AB7",hi:0},
+    {t:"05:50",l:"Cafe da manha completo",s:"Proteina + fibra + fruta",c:"#BA7517",hi:0},
+    {t:"06:30",l:"Sair · Transito trabalho",s:"~60 min",c:"#4A4A6A",hi:0},
+    {t:"08:00",l:"Trabalho — manha e tarde",s:"Almoco 11:30 · bilhar 12:00",c:"#0F6E56",hi:0},
+    {t:"18:00",l:"Transito casa · Shake",s:"Chega ~18:50",c:"#4A4A6A",hi:0},
+    {t:"19:10",l:"ACADEMIA — Costas + Biceps",s:"Forca maxima hoje · ~50 min",c:"#639922",hi:1},
+    {t:"20:00",l:"Retorno academia → casa",s:"~20 min",c:"#6B717E",hi:0},
+    {t:"20:20",l:"TIKTOK SHOP — gravar/editar",s:"1 video min · ate 22:20",c:"#D4436E",hi:1},
+    {t:"22:20",l:"Jantar leve · Duolingo",s:"Amanha e sexta — futebol!",c:"#BA7517",hi:0},
+    {t:"23:00",l:"DORMIR · meta 7h sono",s:"Modo aviao",c:"#534AB7",hi:0},
+   ],mot:"A FORCA SE CONSTROI COM REPETICAO",chk:"Academia \u2713  TikTok 20:20 \u2713  Sono 23h \u2713"},
+  {id:"sex",label:"SEX",full:"SEXTA-FEIRA",sub:"Futebol em Poa!",color:"#D4436E",motBg:"#200A12",
+   items:[
+    {t:"05:30",l:"Acordar · Banho · Higiene",s:"20 min",c:"#534AB7",hi:0},
+    {t:"05:50",l:"Cafe da manha completo",s:"Proteina + fibra + fruta",c:"#BA7517",hi:0},
+    {t:"06:30",l:"Sair · Transito trabalho",s:"~60 min",c:"#4A4A6A",hi:0},
+    {t:"08:00",l:"Trabalho — manha e tarde",s:"Almoco 11:30 · bilhar 12:00",c:"#0F6E56",hi:0},
+    {t:"17:00",l:"SAIDA · Rota Aruja → Ameritte",s:"Buscar a noiva no trabalho",c:"#D4436E",hi:1},
+    {t:"17:30",l:"Transito Aruja → Poa",s:"Shake proteico no caminho",c:"#4A4A6A",hi:0},
+    {t:"19:30",l:"Chegada · Aquecimento",s:"Alongar antes do jogo",c:"#BA7517",hi:0},
+    {t:"20:00",l:"FUTEBOL — Poa",s:"2 horas · ate 22:00",c:"#D4436E",hi:1},
+    {t:"22:00",l:"Retorno para casa",s:"Transito Poa → Guarulhos",c:"#4A4A6A",hi:0},
+    {t:"22:45",l:"Jantar leve · Duolingo",s:"Proteina + vegetais",c:"#BA7517",hi:0},
+    {t:"23:30",l:"DORMIR (pos futebol)",s:"Amanha: academia manha",c:"#534AB7",hi:0},
+   ],mot:"SUEI NO CAMPO — MERECEU O DESCANSO",chk:"Futebol \u2713  Jantar leve \u2713  Dormir 23:30 \u2713"},
+  {id:"sab",label:"SAB",full:"SABADO",sub:"Academia + noiva",color:"#EF9F27",motBg:"#1A1100",
+   items:[
+    {t:"07:00",l:"Acordar tranquilo · Higiene",s:"Sem correria",c:"#534AB7",hi:0},
+    {t:"07:30",l:"Cafe da manha com a noiva",s:"Momento de conexao",c:"#BA7517",hi:0},
+    {t:"09:00",l:"ACADEMIA — Pernas + Ombros",s:"Agachamento · Leg · Desenvolvimento · 60 min",c:"#1B998B",hi:1},
+    {t:"10:30",l:"Retorno · Banho · Recuperacao",s:"Alongamento pos-treino",c:"#4A4A6A",hi:0},
+    {t:"11:30",l:"Lazer com a noiva",s:"Passeio · cinema · parque",c:"#185FA5",hi:0},
+    {t:"13:00",l:"TIKTOK SHOP — gravar/editar",s:"2h de conteudo",c:"#D4436E",hi:1},
+    {t:"15:00",l:"Lazer ao ar livre com a noiva",s:"Caminhada · bicicleta",c:"#185FA5",hi:0},
+    {t:"18:00",l:"Jantar especial com a noiva",s:"Refeicao consciente",c:"#BA7517",hi:0},
+    {t:"22:00",l:"Wind-down · sem telas",s:"Leitura · Duolingo",c:"#534AB7",hi:0},
+    {t:"23:00",l:"DORMIR · meta 8h sono",s:"Fim de semana = recarregar",c:"#534AB7",hi:0},
+   ],mot:"EQUILIBRIO E O MAIOR LUXO",chk:"Treino \u2713  Lazer c/ noiva \u2713  TikTok \u2713"},
+  {id:"dom",label:"DOM",full:"DOMINGO",sub:"Recarregar + preparar",color:"#5DCAA5",motBg:"#0A1F1C",
+   items:[
+    {t:"07:30",l:"Acordar descansado · Higiene",s:"Sem alarme se possivel",c:"#534AB7",hi:0},
+    {t:"08:00",l:"Cafe da manha especial",s:"Omelete · frutas · com calma",c:"#BA7517",hi:0},
+    {t:"09:00",l:"Caminhada ativa ao ar livre",s:"30-40 min com a noiva",c:"#185FA5",hi:0},
+    {t:"10:30",l:"Lazer / Familia / Noiva",s:"Qualidade sem telas",c:"#185FA5",hi:0},
+    {t:"12:30",l:"Almoco em familia",s:"Refeicao consciente",c:"#BA7517",hi:0},
+    {t:"14:00",l:"TIKTOK SHOP — gravar/editar",s:"Conteudo da semana · 2h",c:"#D4436E",hi:1},
+    {t:"16:00",l:"Preparar a semana",s:"Roupa · marmita · organizacao",c:"#0F6E56",hi:0},
+    {t:"18:00",l:"Jantar leve · Lazer tranquilo",s:"Proteina + vegetal",c:"#BA7517",hi:0},
+    {t:"21:00",l:"Wind-down · Visualizar semana",s:"Duolingo · alongamento",c:"#534AB7",hi:0},
+    {t:"22:30",l:"DORMIR · meta 8h sono",s:"Pronto pra dominar a segunda",c:"#534AB7",hi:0},
+   ],mot:"DESCANSADO HOJE · INVENCIVEL AMANHA",chk:"Ativo \u2713  Noiva \u2713  Semana organizada \u2713"},
+];
+
+const MONTHS=["janeiro","fevereiro","marco","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const WKLONG=["DOMINGO","SEGUNDA-FEIRA","TERCA-FEIRA","QUARTA-FEIRA","QUINTA-FEIRA","SEXTA-FEIRA","SABADO"];
+const WKSHORT=["dom","seg","ter","qua","qui","sex","sab"];
+const WKMAP=[6,0,1,2,3,4,5];
+
+let cur=0, todayIdx=0;
+
+function rgba(h,a){
+  const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);
+  return`rgba(${r},${g},${b},${a})`;
+}
+
+function toMin(t){const[h,m]=t.split(':').map(Number);return h*60+m;}
+
+function tick(){
+  const n=new Date();
+  const h=String(n.getHours()).padStart(2,'0');
+  const m=String(n.getMinutes()).padStart(2,'0');
+  document.getElementById('ckTime').textContent=h+':'+m;
+  const jsDay=n.getDay();
+  const di=WKMAP[jsDay];
+  todayIdx=di;
+  document.getElementById('ckWd').textContent=WKLONG[di];
+  document.getElementById('ckDate').textContent=WKSHORT[di]+', '+n.getDate()+' de '+MONTHS[n.getMonth()];
+  document.querySelectorAll('.dnb').forEach((b,i)=>b.classList.toggle('today',i===todayIdx));
+  updateProgress();
+}
+
+function updateProgress(){
+  const n=new Date();
+  const nowMin=n.getHours()*60+n.getMinutes();
+  if(cur!==todayIdx){
+    document.getElementById('progLabel').textContent='visualizando '+DAYS[cur].label;
+    document.getElementById('progFill').style.width='0%';
+    document.getElementById('progPct').textContent='--';
+    return;
+  }
+  const items=DAYS[cur].items;
+  const first=toMin(items[0].t);
+  const last=toMin(items[items.length-1].t);
+  const total=last-first;
+  const done=Math.min(Math.max(nowMin-first,0),total);
+  const pct=Math.round((done/total)*100);
+  document.getElementById('progLabel').textContent='progresso de hoje';
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progFill').style.background=DAYS[cur].color;
+  document.getElementById('progPct').textContent=pct+'%';
+}
+
+function activeItem(items){
+  const n=new Date();
+  const now=n.getHours()*60+n.getMinutes();
+  let active=-1;
+  for(let i=0;i<items.length;i++){
+    if(toMin(items[i].t)<=now) active=i;
+  }
+  return active;
+}
+
+function renderDay(idx){
+  cur=idx;
+  const d=DAYS[idx];
+  document.getElementById('accent').style.background=d.color;
+
+  const nav=document.getElementById('dayNav');
+  nav.innerHTML='';
+  DAYS.forEach((dd,i)=>{
+    const b=document.createElement('button');
+    b.className='dnb'+(i===idx?' active':'')+(i===todayIdx?' today':'');
+    b.textContent=dd.label;
+    b.style.setProperty('--c',dd.color);
+    b.onclick=()=>renderDay(i);
+    nav.appendChild(b);
+  });
+
+  const cont=document.getElementById('content');
+  cont.innerHTML='';
+
+  const dlrow=document.createElement('div');
+  dlrow.className='dlrow';
+  dlrow.innerHTML=`<span class="dlname" style="color:${d.color}">${d.full}</span><span class="dlsub">${d.sub}</span>`;
+  cont.appendChild(dlrow);
+
+  const nowActive=idx===todayIdx?activeItem(d.items):-1;
+  const n=new Date();
+  const nowMin=idx===todayIdx?n.getHours()*60+n.getMinutes():-1;
+
+  d.items.forEach((it,i)=>{
+    const isCur=(i===nowActive);
+    const isPast=(idx===todayIdx && toMin(it.t)<nowMin && !isCur);
+    const row=document.createElement('div');
+    let cls='item'+(it.hi?' hi':'')+(isCur?' now':'')+(isPast?' past':'');
+    row.className=cls;
+    row.style.background=isCur?rgba(it.c,.26):it.hi?rgba(it.c,.13):'#0e0e1c';
+    if(isCur) row.style.border='1px solid '+rgba(it.c,.45);
+    row.style.animationDelay=(i*.022)+'s';
+    row.innerHTML=`<div class="ibar" style="background:${isPast?'#333':it.c}"></div>
+      <div class="ibody">
+        <div class="itime" style="color:${isPast?'#333':it.c}">${it.t}${isCur?' ◀️':''}</div>
+        <div class="itxt">
+          <div class="ilabel">${it.l}</div>
+          ${it.s?`<div class="isub">${it.s}</div>`:''}
+        </div>
+      </div>`;
+    cont.appendChild(row);
+    if(isCur) setTimeout(()=>row.scrollIntoView({behavior:'smooth',block:'center'}),250);
+  });
+
+  const mot=document.createElement('div');
+  mot.className='motive';
+  mot.style.background=d.motBg;
+  mot.innerHTML=`<div class="mmain" style="color:${d.color}">${d.mot}</div>
+    <div class="mchk" style="color:${d.color}">${d.chk}</div>`;
+  cont.appendChild(mot);
+  updateProgress();
+}
+
+function copyLink(){
+  const u=window.location.href;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(u).then(ok=>{
+      document.getElementById('copyLbl').textContent='copiado!';
+      setTimeout(()=>document.getElementById('copyLbl').textContent='toque para copiar',2000);
+    });
+  } else {
+    const t=document.createElement('textarea');
+    t.value=u;document.body.appendChild(t);t.select();
+    document.execCommand('copy');document.body.removeChild(t);
+    document.getElementById('copyLbl').textContent='copiado!';
+    setTimeout(()=>document.getElementById('copyLbl').textContent='toque para copiar',2000);
+  }
+}
+
+function addHome(){
+  alert('No Safari: toque no icone de compartilhar (quadrado com seta) → "Adicionar a Tela de Inicio"\n\nO app vai abrir em tela cheia sem a barra do Safari!');
+}
+
+tick();
+setInterval(tick,15000);
+const startIdx=WKMAP[new Date().getDay()];
+renderDay(startIdx);
+</script>
+</body>
+</html>
